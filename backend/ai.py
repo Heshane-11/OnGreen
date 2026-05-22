@@ -37,7 +37,7 @@ def set_api_key(new_key: str):
         print(f"[AI Config Error] Failed to persist API key to .env: {e}")
 
 def get_model():
-    return genai.GenerativeModel("gemini-1.5-pro")
+    return genai.GenerativeModel("gemini-2.5-flash")
 
 
 def generate_milestones(project_title: str, project_note: Optional[str] = None) -> List[str]:
@@ -273,7 +273,7 @@ def chat_with_architect(chat_history: list) -> dict:
 
     try:
         # Initialize standard live Gemini chat model with system instructions
-        model = genai.GenerativeModel("gemini-1.5-pro", system_instruction=ARIA_SYSTEM_PROMPT)
+        model = genai.GenerativeModel("gemini-2.5-flash", system_instruction=ARIA_SYSTEM_PROMPT)
 
         # Map chat history to Gemini's expected contents structure
         contents = []

@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OnGreen - Habit & Task Manager</title>
+    <meta name="description" content="OnGreen - Build consistent habits, track streaks, and manage your daily tasks with elegant visual analytics.">
+
+    <!-- Tailwind CSS v3 CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: {
+                            950: '#0B0F19',
+                            900: '#0d1117',
+                            800: '#161b27',
+                            700: '#1e2536',
+                        }
+                    },
+                    boxShadow: {
+                        'glow-green': '0 0 20px rgba(16, 185, 129, 0.25)',
+                        'glow-amber': '0 0 20px rgba(251, 191, 36, 0.2)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body class="min-h-screen transition-colors duration-300 antialiased font-sans">
+
+    <!-- App Wrapper -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+        <!-- ══════════════════════════════════════
+             HEADER
+        ══════════════════════════════════════ -->
+        <header class="flex flex-col md:flex-row md:items-center md:justify-between gap-5 pb-7 border-b border-slate-800/70">
+            <!-- Branding -->
+            <div class="flex items-center gap-4">
+                <div class="w-13 h-13 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-500/30 p-3">
+                    <i data-lucide="check-square" class="w-7 h-7 text-white"></i>
+                </div>
+                <div>
+                    <h1 class="text-3xl font-extrabold tracking-tight bg-gradient-to-r from-emerald-400 via-teal-300 to-emerald-500 bg-clip-text text-transparent leading-none">OnGreen</h1>
+                    <p class="text-xs text-slate-500 font-semibold tracking-widest uppercase mt-1">Streak & Habit Ecosystem</p>
+                </div>
+            </div>
+
+            <!-- Metric Cards Row -->
+            <div class="flex flex-wrap items-center gap-3">
+
+                <!-- Streak -->
+                <div class="card-pill">
+                    <div class="relative flex-shrink-0">
+                        <i data-lucide="flame" class="w-6 h-6 text-orange-400 fill-orange-500/40"></i>
+                        <span class="ping-dot bg-orange-400"></span>
+                    </div>
+                    <div>
+                        <div class="metric-label">Current Streak</div>
+                        <div class="metric-value text-orange-300" id="streak-counter">0 Days</div>
+                    </div>
+                </div>
+
+                <!-- Shield -->
+                <div class="card-pill">
+                    <i data-lucide="shield" class="w-6 h-6 text-amber-400 fill-amber-400/20 flex-shrink-0"></i>
+                    <div>
+                        <div class="metric-label">Streak Shield</div>
+                        <div class="metric-value">
+                            <span id="shield-count" class="text-amber-300">1 Remaining</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Date -->
+                <div class="card-pill">
+                    <i data-lucide="calendar" class="w-5 h-5 text-emerald-500 flex-shrink-0"></i>
+                    <span id="current-date-display" class="font-semibold text-sm text-slate-800 dark:text-slate-200">Loading…</span>
+                </div>
+
+                <!-- AI Architect Launch Button -->
+                <a href="/architect" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 via-purple-600 to-emerald-600 hover:from-indigo-500 hover:to-emerald-500 text-white text-xs font-bold shadow-lg shadow-indigo-500/25 border border-indigo-400/20 transition-all hover:scale-[1.02] active:scale-[0.98] animate-pulse">
+                    <span>✨ Launch AI Timeline Architect</span>
+                </a>
+
+                <!-- Theme Toggle -->
+                <button id="theme-toggle" class="card-pill p-3 cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                    <i data-lucide="sun" class="w-5 h-5 text-slate-500 dark:text-slate-400 dark:hidden"></i>
+                    <i data-lucide="moon" class="w-5 h-5 text-slate-400 hidden dark:block"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- ══════════════════════════════════════
+             MONTHLY CALENDAR & AI COACH GRID
+        ══════════════════════════════════════ -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Monthly Calendar Section -->
+            <section class="glass-card p-6 md:p-8 space-y-6 lg:col-span-2">
+                <!-- Calendar Header -->
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h2 class="section-title flex items-center gap-2.5">
+                            <i data-lucide="calendar-range" class="w-5 h-5 text-emerald-400"></i>
+                            History Calendar
+                        </h2>
+                        <p class="section-sub">Click any day to inspect completed and missed tasks.</p>
+                    </div>
+
+                    <!-- Month Navigation -->
+                    <div class="flex items-center gap-3">
+                        <button id="prev-month-btn" class="nav-btn cursor-pointer" aria-label="Previous Month">
+                            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                        </button>
+                        <span id="calendar-month-label" class="text-base font-bold text-slate-800 dark:text-slate-200 min-w-[120px] text-center">May 2026</span>
+                        <button id="next-month-btn" class="nav-btn cursor-pointer" aria-label="Next Month">
+                            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Day-of-week Column Headers -->
+                <div class="grid grid-cols-7 gap-2 text-center">
+                    <span class="cal-weekday">Mon</span>
+                    <span class="cal-weekday">Tue</span>
+                    <span class="cal-weekday">Wed</span>
+                    <span class="cal-weekday">Thu</span>
+                    <span class="cal-weekday">Fri</span>
+                    <span class="cal-weekday">Sat</span>
+                    <span class="cal-weekday">Sun</span>
+                </div>
+
+                <!-- Calendar Grid (7-col, dynamically filled) -->
+                <div class="grid grid-cols-7 gap-2" id="monthly-calendar-grid">
+                    <!-- Populated by app.js -->
+                </div>
+
+                <!-- Legend -->
+                <div class="flex justify-end items-center gap-4 pt-1">
+                    <div class="flex items-center gap-1.5 text-xs font-semibold text-slate-500">
+                        <span class="legend-dot bg-slate-700 border border-slate-600"></span> Empty
+                    </div>
+                    <div class="flex items-center gap-1.5 text-xs font-semibold text-slate-500">
+                        <span class="legend-dot bg-rose-500/80 border border-rose-400/40"></span> Missed
+                    </div>
+                    <div class="flex items-center gap-1.5 text-xs font-semibold text-slate-500">
+                        <span class="legend-dot bg-amber-400/80 border border-amber-300/40"></span> Shielded
+                    </div>
+                    <div class="flex items-center gap-1.5 text-xs font-semibold text-slate-500">
+                        <span class="legend-dot bg-emerald-500 border border-emerald-400/40"></span> Completed
+                    </div>
+                </div>
+            </section>
+
+            <!-- AI Accountability Coach Section -->
+            <section class="glass-card p-6 md:p-8 flex flex-col justify-between relative overflow-hidden bg-gradient-to-br from-navy-800/80 to-indigo-950/60 shadow-glow-amber/5">
+                <div class="space-y-5">
+                    <div class="flex items-center justify-between">
+                        <h3 class="section-title flex items-center gap-2.5">
+                            <i data-lucide="brain" class="w-5 h-5 text-indigo-400"></i>
+                            AI Coach
+                        </h3>
+                        <button onclick="fetchCoachMessage()" class="p-1.5 rounded-lg bg-white/5 border border-white/10 text-slate-400 hover:text-white transition-colors cursor-pointer" title="Refresh Advice">
+                            <i data-lucide="refresh-cw" class="w-3.5 h-3.5" id="coach-refresh-icon"></i>
+                        </button>
+                    </div>
+
+                    <!-- Coach character and message speech bubble -->
+                    <div class="flex items-start gap-3 mt-2">
+                        <div class="w-10 h-10 rounded-xl bg-indigo-500/10 border border-indigo-500/25 flex items-center justify-center flex-shrink-0 text-xl shadow-inner">
+                            🤖
+                        </div>
+                        <div class="bg-indigo-500/5 border border-indigo-500/10 rounded-2xl rounded-tl-none p-3.5 flex-grow">
+                            <p class="text-[10px] font-bold text-indigo-400 uppercase tracking-widest mb-1" id="coach-title">Accountability Coach</p>
+                            <p class="text-xs text-slate-300 leading-relaxed italic" id="coach-text">
+                                "Analyzing your habits... Stand by for your coach's motivation or direct roast."
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="border-t border-slate-800/50 pt-4 mt-4 flex items-center justify-between">
+                    <span class="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Coach Rating</span>
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold bg-indigo-500/10 text-indigo-300 border border-indigo-500/20" id="coach-status-badge">
+                        <span class="w-1.5 h-1.5 rounded-full bg-indigo-400 animate-pulse"></span> Active
+                    </span>
+                </div>
+            </section>
+        </div>
+
+        <!-- ══════════════════════════════════════
+             INSIGHTS & ANALYTICS (Collapsible)
+        ══════════════════════════════════════ -->
+        <section class="glass-card overflow-hidden">
+            <button id="insights-toggle" class="w-full flex items-center justify-between p-6 md:p-8 text-left focus:outline-none cursor-pointer hover:bg-white/[0.02] transition-colors">
+                <div class="flex items-center gap-4">
+                    <div class="w-11 h-11 rounded-xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center flex-shrink-0">
+                        <i data-lucide="bar-chart-3" class="w-5 h-5 text-indigo-400"></i>
+                    </div>
+                    <div>
+                        <h2 class="section-title">Insights & Analytics</h2>
+                        <p class="section-sub">Review completion trends and consistency metrics</p>
+                    </div>
+                </div>
+                <i data-lucide="chevron-down" id="insights-chevron" class="w-5 h-5 text-slate-500 transition-transform duration-300 flex-shrink-0"></i>
+            </button>
+
+            <div id="insights-content" class="hidden px-6 md:px-8 pb-8 border-t border-slate-800/50">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 pt-6">
+                    <!-- Priority Completion -->
+                    <div class="analytics-card">
+                        <h3 class="analytics-card-title">
+                            <i data-lucide="target" class="w-4 h-4 text-emerald-400"></i>
+                            Priority Completion
+                        </h3>
+                        <div class="space-y-4 mt-4" id="analytics-priority-container"></div>
+                    </div>
+                    <!-- Weekday Consistency -->
+                    <div class="analytics-card">
+                        <h3 class="analytics-card-title">
+                            <i data-lucide="activity" class="w-4 h-4 text-blue-400"></i>
+                            Weekday Consistency
+                        </h3>
+                        <div class="space-y-3 mt-4" id="analytics-weekday-container"></div>
+                    </div>
+                    <!-- Log Breakdown -->
+                    <div class="analytics-card">
+                        <h3 class="analytics-card-title">
+                            <i data-lucide="pie-chart" class="w-4 h-4 text-purple-400"></i>
+                            History Breakdown
+                        </h3>
+                        <div class="grid grid-cols-2 gap-3 mt-4" id="analytics-log-counts-container"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ══════════════════════════════════════
+             TASKS: DAILY + ONE-OFF + TIMELINES
+        ══════════════════════════════════════ -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+            <!-- Left: Checklists -->
+            <div class="lg:col-span-2 space-y-6">
+
+                <!-- Daily Habits -->
+                <section class="glass-card p-6 md:p-7">
+                    <div class="flex items-center justify-between mb-6">
+                        <div class="flex items-center gap-4">
+                            <div class="w-11 h-11 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center flex-shrink-0">
+                                <i data-lucide="repeat" class="w-5 h-5 text-emerald-400"></i>
+                            </div>
+                            <div>
+                                <h2 class="section-title">Daily Habits</h2>
+                                <p class="section-sub">Clones to tomorrow when checked off</p>
+                            </div>
+                        </div>
+                        <button onclick="openAddTaskModal('Daily')" class="btn-primary">
+                            <i data-lucide="plus" class="w-4 h-4"></i> Add Habit
+                        </button>
+                    </div>
+                    <div class="space-y-3" id="daily-checklist-container"></div>
+                </section>
+
+                <!-- One-Off Tasks -->
+                <section class="glass-card p-6 md:p-7">
+                    <div class="flex items-center justify-between mb-6">
+                        <div class="flex items-center gap-4">
+                            <div class="w-11 h-11 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center flex-shrink-0">
+                                <i data-lucide="clipboard-check" class="w-5 h-5 text-blue-400"></i>
+                            </div>
+                            <div>
+                                <h2 class="section-title">One-Off Tasks</h2>
+                                <p class="section-sub">Single-instance tasks for today</p>
+                            </div>
+                        </div>
+                        <button onclick="openAddTaskModal('One-Off')" class="btn-secondary">
+                            <i data-lucide="plus" class="w-4 h-4"></i> Add Task
+                        </button>
+                    </div>
+                    <div class="space-y-3" id="oneoff-checklist-container"></div>
+                </section>
+            </div>
+
+            <!-- Right: Projects & Timelines -->
+            <section class="glass-card p-6 md:p-7 flex flex-col">
+                <div class="flex items-center justify-between mb-6">
+                    <div class="flex items-center gap-4">
+                        <div class="w-11 h-11 rounded-xl bg-purple-500/10 border border-purple-500/20 flex items-center justify-center flex-shrink-0">
+                            <i data-lucide="milestone" class="w-5 h-5 text-purple-400"></i>
+                        </div>
+                        <div>
+                            <h2 class="section-title">Projects</h2>
+                            <p class="section-sub">Excluded from streak evaluations</p>
+                        </div>
+                    </div>
+                    <button onclick="openAddTaskModal('Timeline')" class="btn-purple">
+                        <i data-lucide="plus" class="w-4 h-4"></i> Add
+                    </button>
+                </div>
+                <div class="space-y-4 flex-grow overflow-y-auto max-h-[580px] scrollbar-custom pr-1" id="timeline-list-container"></div>
+            </section>
+        </div>
+    </div><!-- /App Wrapper -->
+
+
+    <!-- ══════════════════════════════════════
+         MODAL: Add Task
+    ══════════════════════════════════════ -->
+    <div id="add-task-modal" class="modal-backdrop hidden opacity-0">
+        <div class="modal-box scale-95">
+            <div class="modal-header">
+                <h3 class="modal-title" id="modal-title-text">
+                    <i data-lucide="plus-circle" class="w-5 h-5 text-emerald-400"></i> Add New Task
+                </h3>
+                <button onclick="closeAddTaskModal()" class="modal-close-btn cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form id="add-task-form" class="p-6 space-y-5">
+                <input type="hidden" id="form-task-type" value="Daily">
+                <div>
+                    <label class="form-label">Title</label>
+                    <input type="text" id="form-title" required placeholder="e.g. Drink 3L Water" class="form-input">
+                </div>
+                <div>
+                    <label class="form-label">Note <span class="text-slate-600 normal-case font-normal">(optional)</span></label>
+                    <textarea id="form-note" placeholder="Add context…" rows="2" class="form-input resize-none"></textarea>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="form-label">Priority</label>
+                        <select id="form-priority" class="form-input">
+                            <option value="Low">Low</option>
+                            <option value="Med" selected>Medium</option>
+                            <option value="High">High</option>
+                            <option value="Urgent">Urgent</option>
+                        </select>
+                    </div>
+                    <div id="date-field-container">
+                        <label class="form-label">Date</label>
+                        <input type="date" id="form-date" class="form-input">
+                    </div>
+                </div>
+                <div id="timeline-fields-container" class="grid grid-cols-2 gap-4 hidden">
+                    <div>
+                        <label class="form-label">Start Date</label>
+                        <input type="date" id="form-start-date" class="form-input">
+                    </div>
+                    <div>
+                        <label class="form-label">End Date</label>
+                        <input type="date" id="form-end-date" class="form-input">
+                    </div>
+                </div>
+                
+                <!-- Priority Predictor Suggestion container -->
+                <div id="priority-predictor-tip" class="hidden text-xs bg-indigo-500/10 text-indigo-300 border border-indigo-500/20 rounded-xl p-3 flex items-start gap-2.5 animate-pulse">
+                    <i data-lucide="sparkles" class="w-4 h-4 text-indigo-400 flex-shrink-0 mt-0.5 animate-bounce"></i>
+                    <p id="priority-predictor-text" class="font-medium"></p>
+                </div>
+                
+                <div class="flex justify-end gap-3 pt-2">
+                    <button type="button" onclick="closeAddTaskModal()" class="btn-ghost cursor-pointer">Cancel</button>
+                    <button type="submit" class="btn-primary cursor-pointer">Save Task</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ══════════════════════════════════════
+         MODAL: Inspect Day
+    ══════════════════════════════════════ -->
+    <div id="inspect-day-modal" class="modal-backdrop hidden opacity-0">
+        <div class="modal-box scale-95 max-w-lg">
+            <div class="modal-header" id="inspect-modal-header">
+                <div>
+                    <h3 class="modal-title" id="inspect-date-title">Inspect Day</h3>
+                    <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider mt-1" id="inspect-status-subtitle"></p>
+                </div>
+                <button onclick="closeInspectModal()" class="modal-close-btn cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div class="p-6 space-y-6 max-h-[60vh] overflow-y-auto scrollbar-custom">
+                <div>
+                    <h4 class="inspect-section-title text-emerald-400">
+                        <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                        Completed (<span id="inspect-completed-count">0</span>)
+                    </h4>
+                    <div class="space-y-2 mt-3" id="inspect-completed-container"></div>
+                </div>
+                <div>
+                    <h4 class="inspect-section-title text-rose-400">
+                        <i data-lucide="x-circle" class="w-4 h-4"></i>
+                        Missed (<span id="inspect-missed-count">0</span>)
+                    </h4>
+                    <div class="space-y-2 mt-3" id="inspect-missed-container"></div>
+                </div>
+            </div>
+            <div class="px-6 py-4 border-t border-slate-800/60 flex justify-end">
+                <button onclick="closeInspectModal()" class="btn-ghost cursor-pointer">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toast-container" class="fixed top-5 right-5 z-[100] space-y-2 pointer-events-none"></div>
+
+    <script src="/app.js"></script>
+</body>
+</html>

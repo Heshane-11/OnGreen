@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OnGreen — AI Timeline Architect</title>
+    <meta name="description" content="AI-powered daily routine chatbot that builds and refines your personalized optimized schedule in real-time.">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: { 
+                extend: { 
+                    fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] } 
+                } 
+            }
+        }
+    </script>
+    <script>
+        // Apply saved theme immediately before render
+        (function() {
+            const savedDark = localStorage.getItem('theme') !== 'light';
+            if (!savedDark) {
+                document.documentElement.classList.remove('dark');
+            } else {
+                document.documentElement.classList.add('dark');
+            }
+        })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        * { font-family: 'Inter', sans-serif; box-sizing: border-box; }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0B0F19 0%, #0f172a 40%, #1a0533 100%);
+            background-attachment: fixed;
+            color: #e2e8f0;
+            transition: background 0.3s, color 0.3s;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed; inset: 0; pointer-events: none; z-index: 0;
+            background:
+                radial-gradient(ellipse 70% 50% at 10% 10%, rgba(99,102,241,0.15) 0%, transparent 60%),
+                radial-gradient(ellipse 60% 40% at 90% 80%, rgba(16,185,129,0.12) 0%, transparent 55%),
+                radial-gradient(ellipse 50% 40% at 50% 50%, rgba(139,92,246,0.08) 0%, transparent 60%);
+        }
+
+        /* ═══ VIBRANT LIGHT THEME OVERRIDES ═══ */
+        html:not(.dark) body {
+            background-color: #EEF2FF;
+            background-image:
+                radial-gradient(ellipse 80% 60% at 0% 0%,   rgba(99,102,241,0.18) 0%, transparent 55%),
+                radial-gradient(ellipse 70% 55% at 100% 100%, rgba(16,185,129,0.18) 0%, transparent 55%),
+                radial-gradient(ellipse 60% 50% at 50% 50%,  rgba(251,191,36,0.08) 0%, transparent 60%),
+                linear-gradient(135deg, #EEF2FF 0%, #F0FDF4 50%, #FFF7ED 100%);
+            color: #0F172A;
+        }
+
+        html:not(.dark) .g-card {
+            background: rgba(255,255,255,0.65) !important;
+            border: 1px solid rgba(99,102,241,0.15) !important;
+            box-shadow:
+                0 4px 24px rgba(99,102,241,0.08),
+                0 1px 4px rgba(0,0,0,0.04),
+                inset 0 1px 0 rgba(255,255,255,0.9) !important;
+        }
+
+        html:not(.dark) header {
+            border-bottom-color: rgba(99,102,241,0.15) !important;
+        }
+
+        html:not(.dark) h1, html:not(.dark) h2, html:not(.dark) h3, html:not(.dark) .text-slate-200 {
+            color: #0F172A !important;
+        }
+
+        html:not(.dark) .text-slate-400 {
+            color: #475569 !important;
+        }
+
+        html:not(.dark) .text-slate-300 {
+            color: #334155 !important;
+        }
+
+        html:not(.dark) .chat-bubble-ai {
+            background: rgba(255, 255, 255, 0.8) !important;
+            border: 1px solid rgba(99,102,241,0.15) !important;
+            color: #0F172A !important;
+        }
+
+        html:not(.dark) .chat-bubble-user {
+            background: linear-gradient(135deg, #4F46E5, #6366F1) !important;
+            color: #FFFFFF !important;
+        }
+
+        html:not(.dark) .tl-block {
+            background: rgba(255,255,255,0.8) !important;
+            border-color: rgba(99,102,241,0.12) !important;
+        }
+        html:not(.dark) .tl-block:hover {
+            background: rgba(255,255,255,0.95) !important;
+        }
+
+        html:not(.dark) .mode-chill {
+            background: linear-gradient(135deg, rgba(209,250,229,0.8), rgba(224,231,255,0.8)) !important;
+            border-color: rgba(16,185,129,0.3) !important;
+        }
+        html:not(.dark) .mode-hardcore {
+            background: linear-gradient(135deg, rgba(254,226,226,0.8), rgba(255,237,213,0.8)) !important;
+            border-color: rgba(239,68,68,0.3) !important;
+        }
+
+        html:not(.dark) .antidote-pill {
+            background: rgba(239,68,68,0.05) !important;
+            border-color: rgba(239,68,68,0.18) !important;
+        }
+        html:not(.dark) .antidote-pill p.text-red-300 {
+            color: #B91C1C !important;
+        }
+
+        /* ── Glass card ── */
+        .g-card {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 1.5rem;
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+        }
+
+        /* ── Chat Window Styles ── */
+        .chat-container {
+            height: calc(100vh - 220px);
+            min-height: 500px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-history {
+            flex-grow: 1;
+            overflow-y: auto;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+        .chat-bubble {
+            max-width: 80%;
+            padding: 1rem 1.25rem;
+            border-radius: 1.25rem;
+            line-height: 1.6;
+            font-size: 0.95rem;
+            position: relative;
+            animation: fadeIn 0.3s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .chat-bubble-ai {
+            align-self: flex-start;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            color: #e2e8f0;
+            border-top-left-radius: 0.25rem;
+        }
+
+        .chat-bubble-user {
+            align-self: flex-end;
+            background: linear-gradient(135deg, #4F46E5, #7C3AED);
+            color: #ffffff;
+            border-top-right-radius: 0.25rem;
+            box-shadow: 0 4px 16px rgba(99, 102, 241, 0.2);
+        }
+
+        .chat-input-bar {
+            padding: 1rem 1.5rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            background: rgba(15, 23, 42, 0.4);
+            backdrop-filter: blur(10px);
+            border-bottom-left-radius: 1.5rem;
+            border-bottom-right-radius: 1.5rem;
+        }
+
+        /* ── Timeline Blocks ── */
+        .tl-block {
+            display: flex; gap: 1rem; align-items: flex-start;
+            padding: 1rem; border-radius: 0.875rem;
+            border: 1px solid rgba(255,255,255,0.06);
+            background: rgba(255,255,255,0.03);
+            transition: all 0.2s;
+            position: relative;
+        }
+        .tl-block:hover { background: rgba(255,255,255,0.06); transform: translateX(4px); }
+
+        .tl-connector {
+            position: absolute; left: 1.875rem; bottom: -1.5rem;
+            width: 2px; height: 1.5rem;
+            background: linear-gradient(to bottom, rgba(99,102,241,0.4), transparent);
+        }
+
+        .tl-icon {
+            width: 2.5rem; height: 2.5rem; border-radius: 0.625rem;
+            display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0; font-size: 1.1rem;
+        }
+
+        /* ── Picture Grid Cards ── */
+        .pic-card {
+            border-radius: 1rem; padding: 1.25rem;
+            display: flex; flex-direction: column; gap: 0.5rem;
+            border: 1px solid rgba(255,255,255,0.1);
+            transition: all 0.2s;
+            position: relative; overflow: hidden;
+        }
+        .pic-card:hover { transform: translateY(-4px); box-shadow: 0 12px 32px rgba(0,0,0,0.3); }
+
+        /* Type colors */
+        .type-work       { background: linear-gradient(135deg, rgba(99,102,241,0.2), rgba(79,70,229,0.35)); border-color: rgba(99,102,241,0.3); }
+        .type-exercise   { background: linear-gradient(135deg, rgba(16,185,129,0.2), rgba(5,150,105,0.35)); border-color: rgba(16,185,129,0.3); }
+        .type-break      { background: linear-gradient(135deg, rgba(59,130,246,0.2), rgba(37,99,235,0.35)); border-color: rgba(59,130,246,0.3); }
+        .type-learning   { background: linear-gradient(135deg, rgba(168,85,247,0.2), rgba(124,58,237,0.35)); border-color: rgba(168,85,247,0.3); }
+        .type-mindfulness{ background: linear-gradient(135deg, rgba(20,184,166,0.2), rgba(13,148,136,0.35)); border-color: rgba(20,184,166,0.3); }
+        .type-social     { background: linear-gradient(135deg, rgba(251,146,60,0.2), rgba(234,88,12,0.35)); border-color: rgba(251,146,60,0.3); }
+        .type-antidote   { background: linear-gradient(135deg, rgba(239,68,68,0.2), rgba(185,28,28,0.35)); border-color: rgba(239,68,68,0.3); }
+
+        /* ── Antidote Pills ── */
+        .antidote-pill {
+            padding: 0.75rem 1rem;
+            background: rgba(239,68,68,0.08);
+            border: 1px solid rgba(239,68,68,0.25);
+            border-left: 3px solid #EF4444;
+            border-radius: 0.75rem;
+            transition: all 0.2s;
+        }
+        .antidote-pill:hover { background: rgba(239,68,68,0.14); }
+
+        .btn-export {
+            display: inline-flex; align-items: center; gap: 0.6rem;
+            padding: 0.6rem 1.25rem;
+            background: linear-gradient(135deg, #059669, #10B981);
+            color: #fff; font-size: 0.875rem; font-weight: 700;
+            border-radius: 0.75rem; border: none; cursor: pointer;
+            box-shadow: 0 4px 16px rgba(16,185,129,0.3);
+            transition: all 0.2s;
+        }
+        .btn-export:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(16,185,129,0.45); }
+
+        /* ── Spinner ── */
+        .spinner {
+            width: 18px; height: 18px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* Scroll */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: rgba(255,255,255,0.03); }
+        ::-webkit-scrollbar-thumb { background: rgba(99,102,241,0.3); border-radius: 3px; }
+    </style>
+</head>
+<body class="relative">
+<div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- ══ HEADER ══════════════════════════════════════════════ -->
+    <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-white/10">
+        <div class="flex items-center gap-4">
+            <a href="/" class="flex items-center gap-2 px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-400 hover:text-white text-sm font-semibold transition-all">
+                <i data-lucide="arrow-left" class="w-4 h-4"></i> Dashboard
+            </a>
+            <div>
+                <h1 class="text-xl sm:text-2xl font-black tracking-tight">
+                    <span class="bg-gradient-to-r from-indigo-400 via-purple-400 to-emerald-400 bg-clip-text text-transparent">
+                        ✨ AI Timeline Architect
+                    </span>
+                </h1>
+                <p class="text-[10px] text-slate-500 font-semibold tracking-widest uppercase mt-0.5">Psychological Routine Engineering & Live Chatbot</p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+            <button onclick="openApiKeyModal()" class="flex items-center gap-2 px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 hover:text-white text-xs font-semibold transition-all">
+                <i data-lucide="key" class="w-4 h-4 text-amber-400"></i>
+                <span>API Key Settings</span>
+                <span id="key-status-dot" class="w-2 h-2 rounded-full bg-red-500"></span>
+            </button>
+            <div class="flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-500/10 border border-indigo-500/25 text-indigo-300 text-xs font-bold">
+                <i data-lucide="brain" class="w-4 h-4"></i>
+                ARIA Chat Companion
+            </div>
+        </div>
+    </header>
+
+    <!-- ══ MAIN LAYOUT GRID ══════════════════════════════════════ -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        
+        <!-- LEFT PANEL: Chat Window Interface (7 cols on large screens) -->
+        <section class="lg:col-span-7 g-card flex flex-col chat-container overflow-hidden">
+            <!-- Header bar for Chat -->
+            <div class="px-5 py-4 border-b border-white/8 bg-white/5 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span class="text-sm font-bold text-slate-200">Active Architecture Session</span>
+                </div>
+                <button onclick="resetConversation()" class="text-xs text-slate-400 hover:text-white flex items-center gap-1 transition-all">
+                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Clear History
+                </button>
+            </div>
+
+            <!-- Message History -->
+            <div id="chat-history" class="chat-history">
+                <!-- Loaded dynamically by JS -->
+            </div>
+
+            <!-- Input area -->
+            <div class="chat-input-bar">
+                <form id="chat-form" onsubmit="sendMessage(event)" class="flex gap-3 items-center">
+                    <input 
+                        type="text" 
+                        id="chat-input"
+                        class="flex-grow bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500/60 focus:ring-2 focus:ring-indigo-500/10 transition-all"
+                        placeholder="Message your Productivity Architect..."
+                        autocomplete="off"
+                    >
+                    <button type="submit" id="send-btn" class="w-11 h-11 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white flex items-center justify-center shadow-lg shadow-indigo-600/25 hover:shadow-indigo-500/45 hover:-translate-y-0.5 transition-all">
+                        <i data-lucide="send" class="w-4 h-4"></i>
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <!-- RIGHT PANEL: Live Visual Preview Area (5 cols on large screens) -->
+        <section class="lg:col-span-5 space-y-6">
+            
+            <!-- Dynamic Mode Banner -->
+            <div id="mode-banner" class="g-card p-5 border flex flex-col sm:flex-row sm:items-center gap-3 hidden">
+                <div id="mode-icon-wrap" class="w-12 h-12 rounded-xl flex items-center justify-center text-2xl flex-shrink-0"></div>
+                <div>
+                    <p id="mode-label" class="font-black text-lg"></p>
+                    <p id="mode-reason" class="text-xs text-slate-400 mt-0.5"></p>
+                </div>
+                <div class="sm:ml-auto">
+                    <span id="mode-badge" class="px-3 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-widest border"></span>
+                </div>
+            </div>
+
+            <!-- Interactive Daily Timeline -->
+            <div class="g-card p-5 space-y-4">
+                <h3 class="font-bold text-slate-200 flex items-center gap-2 text-sm">
+                    <i data-lucide="list-ordered" class="w-4 h-4 text-indigo-400"></i>
+                    Interactive Daily Timeline
+                </h3>
+                <div id="timeline-list" class="space-y-3 relative text-xs">
+                    <div class="text-center text-slate-500 py-8 italic">
+                        No timeline generated yet. Chat with ARIA to build your personalized optimized schedule.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Visual Routine Card & Export -->
+            <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                    <h3 class="font-bold text-slate-200 flex items-center gap-2 text-sm">
+                        <i data-lucide="layout-grid" class="w-4 h-4 text-emerald-400"></i>
+                        Visual Routine Card
+                    </h3>
+                    <button id="export-btn" class="btn-export hidden" onclick="exportCard()">
+                        <i data-lucide="download" class="w-4 h-4"></i>
+                        Export Card
+                    </button>
+                </div>
+
+                <!-- EXPORTABLE GRID -->
+                <div id="picture-grid" class="grid grid-cols-2 gap-3 p-4 rounded-2xl min-h-[120px] bg-slate-900/40 border border-white/5"
+                     style="background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f2027 100%);">
+                    <div class="col-span-2 text-center text-slate-500 py-6 italic text-xs">
+                        Routine cards will appear here.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Antidote Tasks Banner -->
+            <div id="antidote-container" class="g-card p-5 space-y-4 hidden">
+                <h3 class="font-bold text-slate-200 flex items-center gap-2 text-sm">
+                    <i data-lucide="shield-alert" class="w-4 h-4 text-red-400"></i>
+                    Auto-Created Antidote Tasks
+                    <span class="ml-2 px-2 py-0.5 rounded-full bg-red-500/15 border border-red-500/25 text-red-400 text-xs font-extrabold" id="antidote-count">0</span>
+                </h3>
+                <p class="text-[10px] text-slate-500 -mt-2">Injected into your active dashboard checklists</p>
+                <div id="antidote-list" class="space-y-2.5"></div>
+            </div>
+
+        </section>
+
+    </div>
+</div>
+
+<script>
+const TYPE_META = {
+    work:        { icon: 'briefcase',     emoji: '💼', label: 'Deep Work',   color: 'type-work' },
+    exercise:    { icon: 'dumbbell',      emoji: '🏋️', label: 'Exercise',    color: 'type-exercise' },
+    break:       { icon: 'coffee',        emoji: '☕', label: 'Break',        color: 'type-break' },
+    learning:    { icon: 'book-open',     emoji: '📖', label: 'Learning',    color: 'type-learning' },
+    mindfulness: { icon: 'heart',         emoji: '🧘', label: 'Mindfulness', color: 'type-mindfulness' },
+    social:      { icon: 'users',         emoji: '🤝', label: 'Social',      color: 'type-social' },
+    antidote:    { icon: 'shield-alert',  emoji: '🛡️', label: 'Antidote',   color: 'type-antidote' },
+};
+
+let messages = [];
+
+// Initialize Page
+document.addEventListener('DOMContentLoaded', () => {
+    // Load existing messages or start a new conversation
+    const saved = localStorage.getItem('architect_chat_history');
+    if (saved) {
+        let loaded = JSON.parse(saved);
+        // Strip any stale error messages that were accidentally persisted
+        const ERROR_SENTINEL = "Sorry, I ran into an error";
+        loaded = loaded.filter(m => !m.content.startsWith(ERROR_SENTINEL));
+        // If history is empty after stripping, seed with welcome message
+        if (loaded.length === 0) {
+            loaded = [{ role: "assistant", content: "Hello! I am **ARIA**, your Time-Management & Productivity Architect. I design highly optimized daily routines backed by behavioral science. Let's start by answering two questions: **What is your typical wake-up time**, and **what is the ONE biggest challenge stealing your productive hours?**" }];
+        }
+        messages = loaded;
+        renderMessages();
+    } else {
+        // Welcome message prompt
+        messages.push({
+            role: "assistant",
+            content: "Hello! I am **ARIA**, your Time-Management & Productivity Architect. I design highly optimized daily routines backed by behavioral science. Let's start by answering two questions: **What is your typical wake-up time**, and **what is the ONE biggest challenge stealing your productive hours?**"
+        });
+        renderMessages();
+    }
+
+    // Load last preview if any
+    const savedPreview = localStorage.getItem('architect_last_preview');
+    if (savedPreview) {
+        renderResults(JSON.parse(savedPreview));
+    }
+
+    // Check Gemini API key status on load
+    checkApiKeyStatus();
+
+    lucide.createIcons();
+});
+
+function renderMessages() {
+    const chatHist = document.getElementById('chat-history');
+    chatHist.innerHTML = '';
+    
+    messages.forEach(msg => {
+        const bubble = document.createElement('div');
+        bubble.className = `chat-bubble ${msg.role === 'user' ? 'chat-bubble-user' : 'chat-bubble-ai'}`;
+        
+        // Simple Markdown formatter (bold words support)
+        let formattedContent = msg.content
+            .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+            .replace(/\*(.*?)\*/g, '<em>$1</em>')
+            .replace(/\n/g, '<br>');
+            
+        bubble.innerHTML = formattedContent;
+        chatHist.appendChild(bubble);
+    });
+
+    chatHist.scrollTop = chatHist.scrollHeight;
+    localStorage.setItem('architect_chat_history', JSON.stringify(messages));
+}
+
+let hasGeminiKey = false;
+
+async function sendMessage(e) {
+    e.preventDefault();
+    
+    // Check if API key is set first
+    if (!hasGeminiKey) {
+        openApiKeyModal();
+        showToast("Please enter and save your Gemini API Key first!");
+        return;
+    }
+
+    const input = document.getElementById('chat-input');
+    const userText = input.value.trim();
+    if (!userText) return;
+
+    // Add User message
+    messages.push({ role: "user", content: userText });
+    renderMessages();
+    input.value = '';
+
+    // Show indicator bubble
+    const chatHist = document.getElementById('chat-history');
+    const indicator = document.createElement('div');
+    indicator.className = 'chat-bubble chat-bubble-ai flex items-center gap-2';
+    indicator.id = 'aria-typing-indicator';
+    indicator.innerHTML = '<div class="spinner"></div><span class="text-xs italic text-slate-400">ARIA is processing...</span>';
+    chatHist.appendChild(indicator);
+    chatHist.scrollTop = chatHist.scrollHeight;
+
+    // Disable button & input
+    const btn = document.getElementById('send-btn');
+    btn.disabled = true;
+    input.disabled = true;
+
+    try {
+        const res = await fetch('/api/ai/architect-chat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ chat_history: messages })
+        });
+
+        // Remove indicator
+        const indicatorEl = document.getElementById('aria-typing-indicator');
+        if (indicatorEl) indicatorEl.remove();
+
+        if (!res.ok) {
+            throw new Error('API server returned error');
+        }
+
+        const data = await res.json();
+        
+        // Add Assistant reply
+        messages.push({ role: "assistant", content: data.reply });
+        renderMessages();
+
+        // Handle updates to Timeline (if any)
+        if (data.timeline_data) {
+            renderResults(data.timeline_data);
+            localStorage.setItem('architect_last_preview', JSON.stringify(data.timeline_data));
+        }
+
+        // Show toast confirmation of task injection if occurred
+        if (data.injected_count > 0) {
+            showToast(`Done! Injected ${data.injected_count} tasks into your active dashboard checklists.`);
+        }
+
+    } catch (err) {
+        const indicatorEl = document.getElementById('aria-typing-indicator');
+        if (indicatorEl) indicatorEl.remove();
+
+        // Pop the failed user message so they can retry cleanly
+        if (messages.length > 0 && messages[messages.length - 1].role === 'user') {
+            messages.pop();
+            localStorage.setItem('architect_chat_history', JSON.stringify(messages));
+        }
+
+        // Show a temporary error bubble (NOT saved to localStorage)
+        const chatHist = document.getElementById('chat-history');
+        const errBubble = document.createElement('div');
+        errBubble.className = 'chat-bubble chat-bubble-ai border border-red-500/25 bg-red-500/8 text-red-300';
+        errBubble.innerHTML = '⚠️ <strong>Could not reach ARIA</strong> — the server may be offline. Make sure <code>run.py</code> is running, then try again.';
+        chatHist.appendChild(errBubble);
+        chatHist.scrollTop = chatHist.scrollHeight;
+
+        // Restore the input so the user can re-type their message
+        input.value = userText;
+    } finally {
+        btn.disabled = false;
+        input.disabled = false;
+        input.focus();
+        lucide.createIcons();
+    }
+}
+
+function resetConversation() {
+    if (confirm('Are you sure you want to clear your conversation history?')) {
+        localStorage.removeItem('architect_chat_history');
+        localStorage.removeItem('architect_last_preview');
+        messages = [{
+            role: "assistant",
+            content: "Hello! I am **ARIA**, your Time-Management & Productivity Architect. I design highly optimized daily routines backed by behavioral science. Let's start by answering two questions: **What is your typical wake-up time**, and **what is the ONE biggest challenge stealing your productive hours?**"
+        }];
+        renderMessages();
+        
+        // Reset preview
+        document.getElementById('mode-banner').classList.add('hidden');
+        document.getElementById('timeline-list').innerHTML = `
+            <div class="text-center text-slate-500 py-8 italic">
+                No timeline generated yet. Chat with ARIA to build your personalized optimized schedule.
+            </div>
+        `;
+        document.getElementById('picture-grid').innerHTML = `
+            <div class="col-span-2 text-center text-slate-500 py-6 italic text-xs">
+                Routine cards will appear here.
+            </div>
+        `;
+        document.getElementById('export-btn').classList.add('hidden');
+        document.getElementById('antidote-container').classList.add('hidden');
+    }
+}
+
+function getMeta(type) {
+    return TYPE_META[type] || TYPE_META['work'];
+}
+
+function renderResults(data) {
+    if (!data) return;
+
+    // Mode banner
+    const isHardcore = data.mode === 'hardcore';
+    const banner = document.getElementById('mode-banner');
+    banner.classList.remove('hidden');
+    banner.className = `g-card p-5 border flex flex-col sm:flex-row sm:items-center gap-3 ${isHardcore ? 'mode-hardcore' : 'mode-chill'}`;
+    
+    document.getElementById('mode-icon-wrap').textContent = isHardcore ? '🔥' : '🌿';
+    document.getElementById('mode-label').textContent     = isHardcore ? '⚡ HARDCORE Mode' : '🌿 CHILL Mode';
+    document.getElementById('mode-reason').textContent    = data.mode_reason || '';
+    
+    const badge = document.getElementById('mode-badge');
+    badge.textContent  = isHardcore ? 'Hardcore' : 'Chill';
+    badge.className    = `px-3 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-widest border ${isHardcore ? 'bg-red-500/15 border-red-500/30 text-red-300' : 'bg-emerald-500/15 border-emerald-500/30 text-emerald-300'}`;
+
+    // Timeline blocks
+    const list = document.getElementById('timeline-list');
+    list.innerHTML = '';
+    
+    const blocks = data.timeline_blocks || [];
+    if (blocks.length === 0) {
+        list.innerHTML = '<div class="text-center text-slate-500 py-4 italic">No blocks defined.</div>';
+    } else {
+        blocks.forEach((block, i) => {
+            const meta  = getMeta(block.type);
+            const isLast = i === blocks.length - 1;
+            const el = document.createElement('div');
+            el.className = 'tl-block relative';
+            el.innerHTML = `
+                <div class="tl-icon ${meta.color}">
+                    <span class="text-base">${meta.emoji}</span>
+                </div>
+                <div class="flex-grow">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span class="text-[10px] font-extrabold text-indigo-400 tabular-nums">${block.time}</span>
+                        <span class="text-xs font-bold text-slate-200">${block.title}</span>
+                        <span class="px-1 py-0.5 rounded text-[8px] font-bold uppercase ${meta.color} border opacity-80">${meta.label}</span>
+                        <span class="text-[10px] text-slate-500">${block.duration_mins} min</span>
+                    </div>
+                    <p class="text-[11px] text-slate-400 mt-1 leading-relaxed">${block.description}</p>
+                </div>
+                ${!isLast ? '<div class="tl-connector"></div>' : ''}
+            `;
+            list.appendChild(el);
+        });
+    }
+
+    // Picture grid
+    const grid = document.getElementById('picture-grid');
+    grid.innerHTML = '';
+    if (blocks.length === 0) {
+        grid.innerHTML = '<div class="col-span-2 text-center text-slate-500 py-6 italic text-xs">Routine cards will appear here.</div>';
+        document.getElementById('export-btn').classList.add('hidden');
+    } else {
+        document.getElementById('export-btn').classList.remove('hidden');
+        blocks.forEach(block => {
+            const meta = getMeta(block.type);
+            const card = document.createElement('div');
+            card.className = `pic-card ${meta.color}`;
+            card.innerHTML = `
+                <div class="flex items-center justify-between">
+                    <span class="text-xl">${meta.emoji}</span>
+                    <span class="text-[9px] font-extrabold uppercase tracking-widest opacity-60">${block.time}</span>
+                </div>
+                <p class="font-bold text-white text-xs leading-snug line-clamp-1">${block.title}</p>
+                <p class="text-[10px] opacity-70 leading-relaxed line-clamp-2">${block.description}</p>
+                <div class="mt-1">
+                    <span class="text-[8px] font-bold px-1.5 py-0.5 rounded-full bg-white/10 text-white/70">${block.duration_mins} min · ${meta.label}</span>
+                </div>
+            `;
+            grid.appendChild(card);
+        });
+    }
+
+    // Antidote tasks
+    const aContainer = document.getElementById('antidote-container');
+    const aList  = document.getElementById('antidote-list');
+    const aCount = document.getElementById('antidote-count');
+    aList.innerHTML = '';
+    
+    const antidotes = data.antidote_tasks || [];
+    if (antidotes.length > 0) {
+        aContainer.classList.remove('hidden');
+        aCount.textContent = antidotes.length;
+        antidotes.forEach(task => {
+            const el = document.createElement('div');
+            el.className = 'antidote-pill';
+            el.innerHTML = `
+                <div class="flex items-start gap-2.5">
+                    <span class="text-base mt-0.5">🛡️</span>
+                    <div>
+                        <p class="text-xs font-bold text-red-300">${task.title}
+                            <span class="ml-1 text-[8px] font-extrabold uppercase px-1 py-0.5 rounded bg-red-500/20 text-red-400 border border-red-500/30">URGENT</span>
+                        </p>
+                        <p class="text-[10px] text-slate-400 mt-0.5">${task.note}</p>
+                    </div>
+                </div>
+            `;
+            aList.appendChild(el);
+        });
+    } else {
+        aContainer.classList.add('hidden');
+    }
+
+    lucide.createIcons();
+}
+
+async function exportCard() {
+    const grid = document.getElementById('picture-grid');
+    const btn = document.getElementById('export-btn');
+    btn.disabled = true;
+    const originalText = btn.innerHTML;
+    btn.innerHTML = '<div class="spinner"></div> Exporting...';
+    
+    try {
+        const canvas = await html2canvas(grid, {
+            backgroundColor: '#0f172a',
+            scale: 2,
+            useCORS: true,
+            logging: false
+        });
+        const link = document.createElement('a');
+        link.download = `OnGreen_Routine_Card_${new Date().toISOString().slice(0,10)}.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+    } catch(e) {
+        alert('Export failed: ' + e.message);
+    } finally {
+        btn.disabled = false;
+        btn.innerHTML = originalText;
+    }
+}
+
+function showToast(msg) {
+    const toast = document.createElement('div');
+    toast.className = 'fixed bottom-4 right-4 z-50 px-4 py-3 rounded-xl bg-emerald-500 text-white font-bold text-xs shadow-2xl flex items-center gap-2 transform translate-y-8 opacity-0 transition-all duration-300';
+    toast.innerHTML = `<i data-lucide="check-circle" class="w-4 h-4"></i> ${msg}`;
+    document.body.appendChild(toast);
+    
+    lucide.createIcons();
+    
+    // Animate in
+    setTimeout(() => {
+        toast.className = toast.className.replace('translate-y-8 opacity-0', 'translate-y-0 opacity-100');
+    }, 10);
+
+    // Fade out
+    setTimeout(() => {
+        toast.className = toast.className.replace('translate-y-0 opacity-100', 'translate-y-8 opacity-0');
+        setTimeout(() => toast.remove(), 300);
+    }, 3000);
+}
+
+// API Key Management Functions
+async function checkApiKeyStatus() {
+    try {
+        const res = await fetch('/api/ai/key-status');
+        const data = await res.json();
+        hasGeminiKey = data.has_key;
+        
+        const dot = document.getElementById('key-status-dot');
+        if (dot) {
+            if (hasGeminiKey) {
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-md shadow-emerald-500/50 animate-none';
+            } else {
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse';
+            }
+        }
+    } catch (e) {
+        console.error('Failed to check API key status', e);
+    }
+}
+
+function openApiKeyModal() {
+    const modal = document.getElementById('apikey-modal');
+    if (modal) {
+        modal.classList.remove('hidden');
+        document.getElementById('modal-key-input').focus();
+    }
+}
+
+function closeApiKeyModal() {
+    const modal = document.getElementById('apikey-modal');
+    if (modal) modal.classList.add('hidden');
+}
+
+async function saveApiKey() {
+    const input = document.getElementById('modal-key-input');
+    const key = input.value.trim();
+    if (!key) {
+        alert('Please enter a valid Gemini API Key.');
+        return;
+    }
+    
+    try {
+        const res = await fetch('/api/ai/set-key', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ api_key: key })
+        });
+        
+        if (res.ok) {
+            showToast('Gemini API Key updated successfully!');
+            input.value = '';
+            closeApiKeyModal();
+            await checkApiKeyStatus();
+        } else {
+            alert('Failed to save API key. Please check your backend connection.');
+        }
+    } catch (e) {
+        alert('Error: ' + e.message);
+    }
+}
+</script>
+
+<!-- API Key Configuration Modal -->
+<div id="apikey-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm hidden">
+    <div class="bg-slate-900/95 border border-white/10 rounded-2xl w-full max-w-md p-6 shadow-2xl space-y-4">
+        <div class="flex items-center justify-between pb-2 border-b border-white/5">
+            <h3 class="text-md font-bold text-white flex items-center gap-2">
+                <i data-lucide="key" class="w-4 h-4 text-amber-400"></i> Configure Gemini API Key
+            </h3>
+            <button onclick="closeApiKeyModal()" class="text-slate-400 hover:text-white transition-all">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+        </div>
+        <p class="text-xs text-slate-400 leading-relaxed">
+            Enter your <strong>Gemini API Key</strong> to connect ARIA to a live production model. Your key is saved locally in a <code>.env</code> file on the server.
+        </p>
+        <div class="space-y-2">
+            <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider">Gemini API Key</label>
+            <input 
+                type="password" 
+                id="modal-key-input"
+                class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-amber-500/60 focus:ring-2 focus:ring-amber-500/10 transition-all"
+                placeholder="AIzaSy..."
+            >
+        </div>
+        <div class="flex justify-end gap-3 pt-2">
+            <button onclick="closeApiKeyModal()" class="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-slate-300 transition-all">
+                Cancel
+            </button>
+            <button onclick="saveApiKey()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black transition-all flex items-center gap-1.5 shadow-lg shadow-amber-500/20">
+                <i data-lucide="check" class="w-3.5 h-3.5"></i> Save & Connect
+            </button>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

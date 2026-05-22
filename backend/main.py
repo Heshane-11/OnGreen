@@ -333,13 +333,15 @@ def architect_chat_endpoint(payload: dict, db: Session = Depends(get_db)):
     return result
 
 # Serve Frontend static files
-# Make sure frontend folder exists
-frontend_path = os.path.join(os.getcwd(), "frontend")
+# Resolve frontend folder absolute path relative to this file
+backend_dir = os.path.dirname(os.path.abspath(__file__))
+frontend_path = os.path.join(os.path.dirname(backend_dir), "frontend")
+
 if not os.path.exists(frontend_path):
     os.makedirs(frontend_path)
 
 # Serving static files
-app.mount("/frontend", StaticFiles(directory="frontend"), name="frontend")
+app.mount("/frontend", StaticFiles(directory=frontend_path), name="frontend")
 
 @app.get("/")
 def serve_index():

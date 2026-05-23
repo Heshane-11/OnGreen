@@ -47,62 +47,82 @@ function applyTheme(dark) {
 
 // ─── UI Bindings ─────────────────────────────────────────────
 function bindUI() {
-    document.getElementById('theme-toggle').onclick = () =>
-        applyTheme(!document.documentElement.classList.contains('dark'));
+    const themeBtn = document.getElementById('theme-toggle');
+    if (themeBtn) {
+        themeBtn.onclick = () =>
+            applyTheme(!document.documentElement.classList.contains('dark'));
+    }
 
     // Calendar nav
-    document.getElementById('prev-month-btn').onclick = () => {
-        state.calMonth--; if (state.calMonth < 0) { state.calMonth = 11; state.calYear--; }
-        buildCalendar();
-    };
-    document.getElementById('next-month-btn').onclick = () => {
-        state.calMonth++; if (state.calMonth > 11) { state.calMonth = 0; state.calYear++; }
-        buildCalendar();
-    };
+    const prevBtn = document.getElementById('prev-month-btn');
+    const nextBtn = document.getElementById('next-month-btn');
+    if (prevBtn) {
+        prevBtn.onclick = () => {
+            state.calMonth--; if (state.calMonth < 0) { state.calMonth = 11; state.calYear--; }
+            buildCalendar();
+        };
+    }
+    if (nextBtn) {
+        nextBtn.onclick = () => {
+            state.calMonth++; if (state.calMonth > 11) { state.calMonth = 0; state.calYear++; }
+            buildCalendar();
+        };
+    }
 
     // Insights toggle
-    document.getElementById('insights-toggle').onclick = () => {
-        state.insightsOpen = !state.insightsOpen;
-        document.getElementById('insights-content').classList.toggle('hidden', !state.insightsOpen);
-        document.getElementById('insights-chevron').classList.toggle('rotate-180', state.insightsOpen);
-        if (state.insightsOpen) loadAnalytics();
-    };
+    const insightsBtn = document.getElementById('insights-toggle');
+    if (insightsBtn) {
+        insightsBtn.onclick = () => {
+            state.insightsOpen = !state.insightsOpen;
+            const content = document.getElementById('insights-content');
+            const chevron = document.getElementById('insights-chevron');
+            if (content) content.classList.toggle('hidden', !state.insightsOpen);
+            if (chevron) chevron.classList.toggle('rotate-180', state.insightsOpen);
+            if (state.insightsOpen) loadAnalytics();
+        };
+    }
 
     // Task form
-    document.getElementById('add-task-form').onsubmit = submitTask;
-    document.getElementById('form-date').value = state.today;
+    const taskForm = document.getElementById('add-task-form');
+    const formDate = document.getElementById('form-date');
+    if (taskForm) taskForm.onsubmit = submitTask;
+    if (formDate) formDate.value = state.today;
 
     // Smart Priority Predictor: Debounced check on title input
-    let predictorDebounce;
-    document.getElementById('form-title').oninput = (e) => {
-        clearTimeout(predictorDebounce);
-        const title = e.target.value.trim();
-        if (title.length < 3) {
-            document.getElementById('priority-predictor-tip').classList.add('hidden');
-            return;
-        }
-        
-        predictorDebounce = setTimeout(async () => {
-            try {
-                const r = await fetch(`${API}/ai/predict-priority?title=${encodeURIComponent(title)}`);
-                if (r.ok) {
-                    const data = await r.json();
-                    const tipEl = document.getElementById('priority-predictor-tip');
-                    const textEl = document.getElementById('priority-predictor-text');
-                    
-                    if (data.suggest_bump) {
-                        textEl.textContent = data.message;
-                        tipEl.classList.remove('hidden');
-                        lucide.createIcons();
-                    } else {
-                        tipEl.classList.add('hidden');
-                    }
-                }
-            } catch (e) {
-                console.error(e);
+    const formTitle = document.getElementById('form-title');
+    if (formTitle) {
+        let predictorDebounce;
+        formTitle.oninput = (e) => {
+            clearTimeout(predictorDebounce);
+            const title = e.target.value.trim();
+            if (title.length < 3) {
+                const tip = document.getElementById('priority-predictor-tip');
+                if (tip) tip.classList.add('hidden');
+                return;
             }
-        }, 450);
-    };
+            
+            predictorDebounce = setTimeout(async () => {
+                try {
+                    const r = await fetch(`${API}/ai/predict-priority?title=${encodeURIComponent(title)}`);
+                    if (r.ok) {
+                        const data = await r.json();
+                        const tipEl = document.getElementById('priority-predictor-tip');
+                        const textEl = document.getElementById('priority-predictor-text');
+                        
+                        if (data.suggest_bump) {
+                            if (textEl) textEl.textContent = data.message;
+                            if (tipEl) tipEl.classList.remove('hidden');
+                            lucide.createIcons();
+                        } else {
+                            if (tipEl) tipEl.classList.add('hidden');
+                        }
+                    }
+                } catch (e) {
+                    console.error(e);
+                }
+            }, 450);
+        };
+    }
 }
 
 // ─── Main Refresh ────────────────────────────────────────────
@@ -115,12 +135,19 @@ async function refresh() {
     if (r.ok) {
         const data = await r.json();
         if (data.shields_earned && data.shields_earned > 0) {
-            showToast(
-                '🛡️',
-                `Shield Earned!`,
-                `You hit a ${data.current_streak}-day Green Streak — a Streak Shield has been awarded!`,
-                'amber'
-            );
+            // Show the premium Shield Earned modal if it exists on this page
+            const shieldModal = document.getElementById('shield-earned-modal');
+            if (shieldModal) {
+                showShieldModal(data.current_streak);
+            } else {
+                // Fallback: show a toast notification
+                const toastEl = document.getElementById('toast-container');
+                if (toastEl) {
+                    showToast('🛡️', 'Shield Earned!',
+                        `You hit a ${data.current_streak}-day streak — a Streak Shield has been awarded!`,
+                        'amber');
+                }
+            }
         }
     }
     await Promise.all([fetchTasks(), fetchLogs(), fetchProfile(), fetchCoachMessage()]);
@@ -149,15 +176,19 @@ async function fetchProfile() {
 }
 
 function updateHeaderUI() {
-    document.getElementById('streak-counter').textContent = `${state.streak} Day${state.streak === 1 ? '' : 's'}`;
-    document.getElementById('shield-count').textContent = `${state.shields} Remaining`;
-    document.getElementById('current-date-display').textContent = humanDate(state.today);
+    const streakEl = document.getElementById('streak-counter');
+    const shieldEl = document.getElementById('shield-count');
+    const dateEl   = document.getElementById('current-date-display');
+    if (streakEl) streakEl.textContent = `${state.streak} Day${state.streak === 1 ? '' : 's'}`;
+    if (shieldEl) shieldEl.textContent = `${state.shields} Remaining`;
+    if (dateEl)   dateEl.textContent = humanDate(state.today);
 }
 
 // ─── Monthly Calendar ────────────────────────────────────────
 function buildCalendar() {
     const grid = document.getElementById('monthly-calendar-grid');
     const label = document.getElementById('calendar-month-label');
+    if (!grid || !label) return; // Guard: calendar not on this page
     grid.innerHTML = '';
 
     const y = state.calYear, m = state.calMonth;
@@ -218,6 +249,7 @@ function renderChecklists() {
     const daily    = document.getElementById('daily-checklist-container');
     const oneoff   = document.getElementById('oneoff-checklist-container');
     const timeline = document.getElementById('timeline-list-container');
+    if (!daily || !oneoff || !timeline) return; // Guard: checklist containers missing on this page
     daily.innerHTML = oneoff.innerHTML = timeline.innerHTML = '';
 
     const empty = msg => `<div class="text-sm text-slate-500 italic text-center py-8">${msg}</div>`;
@@ -456,6 +488,7 @@ async function loadAnalytics() {
 
     // Priority bars
     const pc = document.getElementById('analytics-priority-container');
+    if (!pc) return; // Guard: analytics not present on this page
     pc.innerHTML = '';
     const pClr = {Low:'bg-blue-500',Med:'bg-emerald-500',High:'bg-orange-500',Urgent:'bg-rose-500'};
     const pLbl = {Low:'Low',Med:'Medium',High:'High',Urgent:'Urgent'};
@@ -679,3 +712,28 @@ async function aiMilestones(taskId) {
     }
 }
 
+// ─── Shield Modal ────────────────────────────────────────────
+function showShieldModal(streak) {
+    const modal = document.getElementById('shield-earned-modal');
+    if (!modal) return;
+    const desc = document.getElementById('shield-modal-desc');
+    if (desc) {
+        desc.textContent = `Incredible! You maintained a ${streak}-day Green Streak. A Streak Shield has been added to protect your progress.`;
+    }
+    modal.classList.remove('hidden');
+    requestAnimationFrame(() => {
+        modal.classList.remove('opacity-0');
+        const box = modal.querySelector('.modal-box');
+        if (box) box.classList.remove('scale-95');
+    });
+    if (window.lucide) lucide.createIcons();
+}
+
+function closeShieldModal() {
+    const modal = document.getElementById('shield-earned-modal');
+    if (!modal) return;
+    modal.classList.add('opacity-0');
+    const box = modal.querySelector('.modal-box');
+    if (box) box.classList.add('scale-95');
+    setTimeout(() => modal.classList.add('hidden'), 300);
+}

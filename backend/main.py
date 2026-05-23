@@ -347,6 +347,10 @@ app.mount("/frontend", StaticFiles(directory=frontend_path), name="frontend")
 def serve_index():
     return FileResponse(os.path.join(frontend_path, "index.html"))
 
+@app.get("/history")
+def serve_history():
+    return FileResponse(os.path.join(frontend_path, "history.html"))
+
 @app.get("/architect")
 def serve_architect():
     return FileResponse(os.path.join(frontend_path, "architect.html"))

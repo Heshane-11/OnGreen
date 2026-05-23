@@ -99,11 +99,6 @@
                     <span id="current-date-display" class="font-semibold text-sm text-slate-800 dark:text-slate-200">Loading…</span>
                 </div>
 
-                <!-- AI Architect Launch Button -->
-                <a href="/architect" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 via-purple-600 to-emerald-600 hover:from-indigo-500 hover:to-emerald-500 text-white text-xs font-bold shadow-lg shadow-indigo-500/25 border border-indigo-400/20 transition-all hover:scale-[1.02] active:scale-[0.98] animate-pulse">
-                    <span>✨ Launch AI Timeline Architect</span>
-                </a>
-
                 <!-- Theme Toggle -->
                 <button id="theme-toggle" class="card-pill p-3 cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
                     <i data-lucide="sun" class="w-5 h-5 text-slate-500 dark:text-slate-400 dark:hidden"></i>
@@ -112,102 +107,18 @@
             </div>
         </header>
 
-        <!-- ══════════════════════════════════════
-             MONTHLY CALENDAR & AI COACH GRID
-        ══════════════════════════════════════ -->
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <!-- Monthly Calendar Section -->
-            <section class="glass-card p-6 md:p-8 space-y-6 lg:col-span-2">
-                <!-- Calendar Header -->
-                <div class="flex items-center justify-between">
-                    <div>
-                        <h2 class="section-title flex items-center gap-2.5">
-                            <i data-lucide="calendar-range" class="w-5 h-5 text-emerald-400"></i>
-                            History Calendar
-                        </h2>
-                        <p class="section-sub">Click any day to inspect completed and missed tasks.</p>
-                    </div>
-
-                    <!-- Month Navigation -->
-                    <div class="flex items-center gap-3">
-                        <button id="prev-month-btn" class="nav-btn cursor-pointer" aria-label="Previous Month">
-                            <i data-lucide="chevron-left" class="w-4 h-4"></i>
-                        </button>
-                        <span id="calendar-month-label" class="text-base font-bold text-slate-800 dark:text-slate-200 min-w-[120px] text-center">May 2026</span>
-                        <button id="next-month-btn" class="nav-btn cursor-pointer" aria-label="Next Month">
-                            <i data-lucide="chevron-right" class="w-4 h-4"></i>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Day-of-week Column Headers -->
-                <div class="grid grid-cols-7 gap-2 text-center">
-                    <span class="cal-weekday">Mon</span>
-                    <span class="cal-weekday">Tue</span>
-                    <span class="cal-weekday">Wed</span>
-                    <span class="cal-weekday">Thu</span>
-                    <span class="cal-weekday">Fri</span>
-                    <span class="cal-weekday">Sat</span>
-                    <span class="cal-weekday">Sun</span>
-                </div>
-
-                <!-- Calendar Grid (7-col, dynamically filled) -->
-                <div class="grid grid-cols-7 gap-2" id="monthly-calendar-grid">
-                    <!-- Populated by app.js -->
-                </div>
-
-                <!-- Legend -->
-                <div class="flex justify-end items-center gap-4 pt-1">
-                    <div class="flex items-center gap-1.5 text-xs font-semibold text-slate-500">
-                        <span class="legend-dot bg-slate-700 border border-slate-600"></span> Empty
-                    </div>
-                    <div class="flex items-center gap-1.5 text-xs font-semibold text-slate-500">
-                        <span class="legend-dot bg-rose-500/80 border border-rose-400/40"></span> Missed
-                    </div>
-                    <div class="flex items-center gap-1.5 text-xs font-semibold text-slate-500">
-                        <span class="legend-dot bg-amber-400/80 border border-amber-300/40"></span> Shielded
-                    </div>
-                    <div class="flex items-center gap-1.5 text-xs font-semibold text-slate-500">
-                        <span class="legend-dot bg-emerald-500 border border-emerald-400/40"></span> Completed
-                    </div>
-                </div>
-            </section>
-
-            <!-- AI Accountability Coach Section -->
-            <section class="glass-card p-6 md:p-8 flex flex-col justify-between relative overflow-hidden bg-gradient-to-br from-navy-800/80 to-indigo-950/60 shadow-glow-amber/5">
-                <div class="space-y-5">
-                    <div class="flex items-center justify-between">
-                        <h3 class="section-title flex items-center gap-2.5">
-                            <i data-lucide="brain" class="w-5 h-5 text-indigo-400"></i>
-                            AI Coach
-                        </h3>
-                        <button onclick="fetchCoachMessage()" class="p-1.5 rounded-lg bg-white/5 border border-white/10 text-slate-400 hover:text-white transition-colors cursor-pointer" title="Refresh Advice">
-                            <i data-lucide="refresh-cw" class="w-3.5 h-3.5" id="coach-refresh-icon"></i>
-                        </button>
-                    </div>
-
-                    <!-- Coach character and message speech bubble -->
-                    <div class="flex items-start gap-3 mt-2">
-                        <div class="w-10 h-10 rounded-xl bg-indigo-500/10 border border-indigo-500/25 flex items-center justify-center flex-shrink-0 text-xl shadow-inner">
-                            🤖
-                        </div>
-                        <div class="bg-indigo-500/5 border border-indigo-500/10 rounded-2xl rounded-tl-none p-3.5 flex-grow">
-                            <p class="text-[10px] font-bold text-indigo-400 uppercase tracking-widest mb-1" id="coach-title">Accountability Coach</p>
-                            <p class="text-xs text-slate-300 leading-relaxed italic" id="coach-text">
-                                "Analyzing your habits... Stand by for your coach's motivation or direct roast."
-                            </p>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="border-t border-slate-800/50 pt-4 mt-4 flex items-center justify-between">
-                    <span class="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Coach Rating</span>
-                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold bg-indigo-500/10 text-indigo-300 border border-indigo-500/20" id="coach-status-badge">
-                        <span class="w-1.5 h-1.5 rounded-full bg-indigo-400 animate-pulse"></span> Active
-                    </span>
-                </div>
-            </section>
-        </div>
+        <!-- Global Navigation -->
+        <nav class="nav-menu">
+            <a href="/" class="nav-tab nav-tab-active">
+                <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Dashboard
+            </a>
+            <a href="/history" class="nav-tab">
+                <i data-lucide="calendar-days" class="w-4 h-4"></i> History & Coach
+            </a>
+            <a href="/architect" class="nav-tab">
+                <i data-lucide="sparkles" class="w-4 h-4"></i> AI Architect
+            </a>
+        </nav>
 
         <!-- ══════════════════════════════════════
              INSIGHTS & ANALYTICS (Collapsible)
@@ -416,6 +327,39 @@
             </div>
             <div class="px-6 py-4 border-t border-slate-800/60 flex justify-end">
                 <button onclick="closeInspectModal()" class="btn-ghost cursor-pointer">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ══════════════════════════════════════
+         MODAL: Streak Shield Earned
+    ══════════════════════════════════════ -->
+    <div id="shield-earned-modal" class="modal-backdrop hidden opacity-0">
+        <div class="modal-box scale-95 max-w-sm text-center p-8 space-y-6 relative overflow-hidden bg-gradient-to-br from-navy-950 via-slate-900 to-indigo-950/80">
+            <!-- Glowing background effect -->
+            <div class="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(251,191,36,0.15),transparent_60%)] pointer-events-none"></div>
+
+            <div class="flex justify-center relative">
+                <div class="w-24 h-24 rounded-full bg-amber-500/10 border border-amber-500/20 flex items-center justify-center shield-pulse">
+                    <i data-lucide="shield-check" class="w-14 h-14 text-amber-400 drop-shadow-[0_0_15px_rgba(251,191,36,0.6)]"></i>
+                </div>
+            </div>
+
+            <div class="space-y-2">
+                <h3 class="text-2xl font-black bg-gradient-to-r from-amber-300 via-amber-200 to-yellow-400 bg-clip-text text-transparent">
+                    Shield Earned! 🛡️
+                </h3>
+                <p class="text-xs font-bold text-amber-400 uppercase tracking-widest">Streak Protection Activated</p>
+            </div>
+
+            <p class="text-sm text-slate-300 leading-relaxed" id="shield-modal-desc">
+                Congratulations on keeping your streak alive! You hit a consistent 6-day streak milestone. A Streak Shield has been added to your profile.
+            </p>
+
+            <div class="pt-2">
+                <button onclick="closeShieldModal()" class="w-full py-3 bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-slate-950 font-extrabold text-sm rounded-xl shadow-lg shadow-amber-500/20 transition-all hover:scale-[1.02] active:scale-[0.98] cursor-pointer">
+                    Awesome, Let's Go!
+                </button>
             </div>
         </div>
     </div>

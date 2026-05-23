@@ -32,6 +32,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <script src="https://unpkg.com/lucide@latest"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <link rel="stylesheet" href="/styles.css">
     <style>
         * { font-family: 'Inter', sans-serif; box-sizing: border-box; }
 
@@ -277,21 +278,21 @@
     <!-- ══ HEADER ══════════════════════════════════════════════ -->
     <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-white/10">
         <div class="flex items-center gap-4">
-            <a href="/" class="flex items-center gap-2 px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-400 hover:text-white text-sm font-semibold transition-all">
-                <i data-lucide="arrow-left" class="w-4 h-4"></i> Dashboard
-            </a>
+            <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg shadow-indigo-500/30 p-2.5">
+                <i data-lucide="sparkles" class="w-6 h-6 text-white"></i>
+            </div>
             <div>
-                <h1 class="text-xl sm:text-2xl font-black tracking-tight">
+                <h1 class="text-2xl font-black tracking-tight">
                     <span class="bg-gradient-to-r from-indigo-400 via-purple-400 to-emerald-400 bg-clip-text text-transparent">
-                        ✨ AI Timeline Architect
+                        AI Architect
                     </span>
                 </h1>
-                <p class="text-[10px] text-slate-500 font-semibold tracking-widest uppercase mt-0.5">Psychological Routine Engineering & Live Chatbot</p>
+                <p class="text-[10px] text-slate-500 font-semibold tracking-widest uppercase mt-0.5">Psychological Routine Engineering</p>
             </div>
         </div>
 
         <div class="flex items-center gap-3">
-            <button onclick="openApiKeyModal()" class="flex items-center gap-2 px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 hover:text-white text-xs font-semibold transition-all">
+            <button onclick="openApiKeyModal()" class="flex items-center gap-2 px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 hover:text-white text-xs font-semibold transition-all cursor-pointer">
                 <i data-lucide="key" class="w-4 h-4 text-amber-400"></i>
                 <span>API Key Settings</span>
                 <span id="key-status-dot" class="w-2 h-2 rounded-full bg-red-500"></span>
@@ -302,6 +303,19 @@
             </div>
         </div>
     </header>
+
+    <!-- Global Navigation -->
+    <nav class="nav-menu">
+        <a href="/" class="nav-tab">
+            <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Dashboard
+        </a>
+        <a href="/history" class="nav-tab">
+            <i data-lucide="calendar-days" class="w-4 h-4"></i> History & Coach
+        </a>
+        <a href="/architect" class="nav-tab nav-tab-active">
+            <i data-lucide="sparkles" class="w-4 h-4"></i> AI Architect
+        </a>
+    </nav>
 
     <!-- ══ MAIN LAYOUT GRID ══════════════════════════════════════ -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">

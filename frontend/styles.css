@@ -655,3 +655,70 @@ body.light-theme .toast { background: #fff; border-color: rgba(0,0,0,0.12); colo
 body.light-theme .html-not-dark-text { color: #0f172a; }
 body.light-theme .html-not-dark-sub { color: #475569; }
 
+/* ── Global Navigation Tabs ──────────────────────────────── */
+.nav-menu {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.25rem;
+    background: rgba(15, 23, 42, 0.4);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 0.875rem;
+    backdrop-filter: blur(10px);
+}
+body.light-theme .nav-menu {
+    background: rgba(99, 102, 241, 0.06);
+    border-color: rgba(99, 102, 241, 0.12);
+}
+
+.nav-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1.1rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #64748b;
+    border-radius: 0.65rem;
+    transition: all 0.2s ease;
+    border: 1px solid transparent;
+}
+.nav-tab:hover {
+    color: #e2e8f0;
+    background: rgba(255, 255, 255, 0.04);
+}
+body.light-theme .nav-tab:hover {
+    color: #4f46e5;
+    background: rgba(99, 102, 241, 0.08);
+}
+
+.nav-tab-active {
+    color: #10b981 !important;
+    background: rgba(16, 185, 129, 0.1) !important;
+    border: 1px solid rgba(16, 185, 129, 0.2);
+    box-shadow: 0 0 12px rgba(16, 185, 129, 0.1);
+}
+body.light-theme .nav-tab-active {
+    color: #059669 !important;
+    background: rgba(16, 185, 129, 0.08) !important;
+    border-color: rgba(16, 185, 129, 0.2);
+    box-shadow: 0 0 12px rgba(16, 185, 129, 0.08);
+}
+
+/* ── Streak Shield Modal Animations ─────────────────────── */
+.shield-pulse {
+    animation: shieldGlow 2s ease-in-out infinite alternate, shieldBounce 3s ease-in-out infinite;
+}
+@keyframes shieldGlow {
+    0% {
+        filter: drop-shadow(0 0 5px rgba(251, 191, 36, 0.3));
+    }
+    100% {
+        filter: drop-shadow(0 0 25px rgba(251, 191, 36, 0.8));
+    }
+}
+@keyframes shieldBounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+}
+

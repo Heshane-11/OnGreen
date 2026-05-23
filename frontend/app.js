@@ -30,6 +30,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const savedDark = localStorage.getItem('theme') !== 'light';
     applyTheme(savedDark);
     bindUI();
+    // Fire reset check once in background (catches up past days, awards shields)
+    runInitialReset();
+    // Immediately load data & render — does NOT wait for AI coach
     refresh();
 });
 
@@ -125,35 +128,46 @@ function bindUI() {
     }
 }
 
-// ─── Main Refresh ────────────────────────────────────────────
-async function refresh() {
-    const r = await fetch(`${API}/logs/trigger-reset`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ client_today: state.today })
-    });
-    if (r.ok) {
-        const data = await r.json();
-        if (data.shields_earned && data.shields_earned > 0) {
-            // Show the premium Shield Earned modal if it exists on this page
-            const shieldModal = document.getElementById('shield-earned-modal');
-            if (shieldModal) {
-                showShieldModal(data.current_streak);
-            } else {
-                // Fallback: show a toast notification
-                const toastEl = document.getElementById('toast-container');
-                if (toastEl) {
-                    showToast('🛡️', 'Shield Earned!',
-                        `You hit a ${data.current_streak}-day streak — a Streak Shield has been awarded!`,
-                        'amber');
+// ─── One-time Reset on Boot ──────────────────────────────────
+// Catches up past days, clones daily tasks, awards shields.
+// Runs fire-and-forget so it never delays the initial render.
+async function runInitialReset() {
+    try {
+        const r = await fetch(`${API}/logs/trigger-reset`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ client_today: state.today })
+        });
+        if (r.ok) {
+            const data = await r.json();
+            if (data.shields_earned && data.shields_earned > 0) {
+                const shieldModal = document.getElementById('shield-earned-modal');
+                if (shieldModal) {
+                    showShieldModal(data.current_streak);
+                } else {
+                    const toastEl = document.getElementById('toast-container');
+                    if (toastEl) {
+                        showToast('🛡️', 'Shield Earned!',
+                            `You hit a ${data.current_streak}-day streak — a Streak Shield has been awarded!`,
+                            'amber');
+                    }
                 }
             }
         }
-    }
-    await Promise.all([fetchTasks(), fetchLogs(), fetchProfile(), fetchCoachMessage()]);
+    } catch(e) { console.error('[Reset]', e); }
+}
+
+// ─── Main Refresh ────────────────────────────────────────────
+async function refresh() {
+    // Fetch core data in parallel — no AI calls, no reset trigger
+    await Promise.all([fetchTasks(), fetchLogs(), fetchProfile()]);
     buildCalendar();
     renderChecklists();
     updateHeaderUI();
+    // Fire coach in background ONLY on pages that have the coach widget
+    if (document.getElementById('coach-text')) {
+        fetchCoachMessage();
+    }
     if (state.insightsOpen) loadAnalytics();
 }
 
@@ -406,8 +420,16 @@ function makeTimelineCard(task) {
 
 function toggleExp(id) {
     const was = localStorage.getItem(`exp-${id}`) === '1';
-    localStorage.setItem(`exp-${id}`, was ? '0' : '1');
-    refresh();
+    const now = !was;
+    localStorage.setItem(`exp-${id}`, now ? '1' : '0');
+    // Instant local DOM toggle — zero network calls needed
+    const box = document.getElementById(`ms-box-${id}`);
+    if (box) box.classList.toggle('hidden', !now);
+    const btn = document.querySelector(`[onclick="toggleExp(${id})"]`);
+    if (btn) {
+        const chevron = btn.querySelector('[data-lucide="chevron-down"]');
+        if (chevron) chevron.classList.toggle('rotate-180', now);
+    }
 }
 
 // ─── Task / Milestone API Actions ────────────────────────────
@@ -417,14 +439,13 @@ async function toggleTask(id, checked) {
         body: JSON.stringify({completed_status: checked})
     });
     if (!r.ok) return;
-    await fetchTasks();
-    await fetchLogs();
+    // Parallel fetch — no AI call, no reset trigger
+    await Promise.all([fetchTasks(), fetchLogs(), fetchProfile()]);
     renderChecklists();
     buildCalendar();
+    updateHeaderUI();
     const activeNow = state.tasks.filter(t => t.task_type==='Daily' || t.task_type==='One-Off');
     if (activeNow.length && activeNow.every(t => t.completed_status)) triggerConfetti();
-    await fetchProfile();
-    updateHeaderUI();
     if (state.insightsOpen) loadAnalytics();
 }
 
@@ -433,7 +454,9 @@ async function toggleMs(taskId, msId, checked) {
         method:'PATCH', headers:{'Content-Type':'application/json'},
         body: JSON.stringify({is_completed: checked})
     });
-    refresh();
+    // Milestones don't affect logs or shields — only re-fetch tasks
+    await fetchTasks();
+    renderChecklists();
 }
 
 async function addMs(taskId) {
@@ -445,18 +468,27 @@ async function addMs(taskId) {
         body: JSON.stringify({title})
     });
     input.value = '';
-    refresh();
+    // Milestones don't affect logs or shields — only re-fetch tasks
+    await fetchTasks();
+    renderChecklists();
 }
 
 async function deleteMs(taskId, msId) {
     await fetch(`${API}/milestones/${msId}`, {method:'DELETE'});
-    refresh();
+    // Milestones don't affect logs or shields — only re-fetch tasks
+    await fetchTasks();
+    renderChecklists();
 }
 
 async function deleteTask(id) {
     if (!confirm('Delete this task?')) return;
     await fetch(`${API}/tasks/${id}`, {method:'DELETE'});
-    refresh();
+    // Parallel fetch — no AI call, no reset trigger
+    await Promise.all([fetchTasks(), fetchLogs(), fetchProfile()]);
+    renderChecklists();
+    buildCalendar();
+    updateHeaderUI();
+    if (state.insightsOpen) loadAnalytics();
 }
 
 async function submitTask(e) {
@@ -477,7 +509,15 @@ async function submitTask(e) {
         method:'POST', headers:{'Content-Type':'application/json'},
         body: JSON.stringify(payload)
     });
-    if (r.ok) { closeModal('add-task-modal'); refresh(); }
+    if (r.ok) {
+        closeModal('add-task-modal');
+        // Parallel fetch — no AI call, no reset trigger
+        await Promise.all([fetchTasks(), fetchLogs(), fetchProfile()]);
+        renderChecklists();
+        buildCalendar();
+        updateHeaderUI();
+        if (state.insightsOpen) loadAnalytics();
+    }
 }
 
 // ─── Analytics ───────────────────────────────────────────────
@@ -698,7 +738,9 @@ async function aiMilestones(taskId) {
         if (r.ok) {
             showToast('✨', 'Milestones Generated!', 'AI created actionable sub-tasks for your timeline.', 'indigo');
             localStorage.setItem(`exp-${taskId}`, '1'); // Auto expand sub-tasks
-            refresh();
+            // Only re-fetch tasks — AI milestone generation doesn't affect logs/shields
+            await fetchTasks();
+            renderChecklists();
         } else {
             showToast('⚠️', 'AI Error', 'Failed to generate milestones automatically.', 'rose');
         }
